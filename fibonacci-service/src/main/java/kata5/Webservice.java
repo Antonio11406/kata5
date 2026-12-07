@@ -42,7 +42,7 @@ public final class Webservice {
     }
 
     private void init(JavalinConfig config) {
-        config.routes.get("/", this::fibonacci);
+        config.routes.get("/", this::primes);
         config.routes.get("/health", this::health);
     }
 
@@ -50,7 +50,7 @@ public final class Webservice {
         context.result("OK");
     }
 
-    private void fibonacci(Context context) {
+    private void primes(Context context) {
         context.header("X-Node", id);
         String nParam = context.queryParam("n");
         if (nParam == null || nParam.isBlank()) {
@@ -66,25 +66,34 @@ public final class Webservice {
             return;
         }
 
-        if (terms < 1 || terms > 47) {
-            context.status(400).result("Parameter 'n' must be between 1 and 47");
+        if (terms < 1 || terms > 1000) {
+            context.status(400).result("Parameter 'n' must be between 1 and 1000");
             return;
         }
 
         context.contentType("application/json");
-        context.result(GSON.toJson(fibonacci(terms)));
+        context.result(GSON.toJson(primes(terms)));
     }
 
-    private int[] fibonacci(int n) {
+    private int[] primes(int n) {
         int[] result = new int[n];
-        int a = 0;
-        int b = 1;
-        for (int i = 0; i < n; i++) {
-            result[i] = a;
-            a = b;
-            b += result[i];
+        int count = 0;
+        int candidate = 2;
+        while (count < n) {
+            if (isPrime(candidate)) {
+                result[count++] = candidate;
+            }
+            candidate++;
         }
         return result;
+    }
+
+    private boolean isPrime(int number) {
+        if (number < 2) return false;
+        for (int i = 2; i * i <= number; i++) {
+            if (number % i == 0) return false;
+        }
+        return true;
     }
 
     private void register() throws IOException, InterruptedException {
