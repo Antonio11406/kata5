@@ -42,7 +42,7 @@ public final class Webservice {
     }
 
     private void init(JavalinConfig config) {
-        config.routes.get("/", this::fibonacci);
+        config.routes.get("/", this::powersOfTwo);
         config.routes.get("/health", this::health);
     }
 
@@ -50,7 +50,7 @@ public final class Webservice {
         context.result("OK");
     }
 
-    private void fibonacci(Context context) {
+    private void powersOfTwo(Context context) {
         context.header("X-Node", id);
         String nParam = context.queryParam("n");
         if (nParam == null || nParam.isBlank()) {
@@ -66,23 +66,19 @@ public final class Webservice {
             return;
         }
 
-        if (terms < 1 || terms > 47) {
-            context.status(400).result("Parameter 'n' must be between 1 and 47");
+        if (terms < 1 || terms > 31) {
+            context.status(400).result("Parameter 'n' must be between 1 and 31");
             return;
         }
 
         context.contentType("application/json");
-        context.result(GSON.toJson(fibonacci(terms)));
+        context.result(GSON.toJson(powersOfTwo(terms)));
     }
 
-    private int[] fibonacci(int n) {
+    private int[] powersOfTwo(int n) {
         int[] result = new int[n];
-        int a = 0;
-        int b = 1;
         for (int i = 0; i < n; i++) {
-            result[i] = a;
-            a = b;
-            b += result[i];
+            result[i] = 1 << i; // Equivalente a 2^i (1, 2, 4, 8, 16...)
         }
         return result;
     }
